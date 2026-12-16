@@ -1215,7 +1215,30 @@ impl EngineAdapter for StrataAdapter {
             library_components: vec![],
             imported_from: found.root.clone(),
         };
-        engine_build::import_build(&self.library, &meta, &[LinkItem { from: found.root.clone(), to: PathBuf::from(".") }], sink)
+        let importing_q4 = exe_name == "strata-q4-lite" || exe_name == "strata-q4-lite.exe";
+        let dir_name = meta.build.dir_name();
+        let dest = self.library.build_dir(EngineId::Strata, &dir_name);
+        let existing_is_q4 = engine_build::installed_from(&dest).map_or(true, |b| {
+            b.server_exe.file_name().and_then(|n| n.to_str()).is_some_and(|n| n == "strata-q4-lite" || n == "strata-q4-lite.exe")
+        });
+        let items = [LinkItem { from: found.root.clone(), to: PathBuf::from(".") }];
+        if !importing_q4 || existing_is_q4 {
+            return engine_build::import_build(&self.library, &meta, &items, sink);
+        }
+        let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+        let backup = dest.with_file_name(format!(".{dir_name}.q4-upgrade-{}-{nonce}", std::process::id()));
+        std::fs::rename(&dest, &backup).map_err(|source| Error::Io { path: dest.clone(), source })?;
+        match engine_build::import_build(&self.library, &meta, &items, sink) {
+            Ok(built) => {
+                let _ = std::fs::remove_dir_all(&backup);
+                Ok(built)
+            }
+            Err(error) => {
+                let _ = std::fs::remove_dir_all(&dest);
+                let _ = std::fs::rename(&backup, &dest);
+                Err(error)
+            }
+        }
     }
 
     fn installed(&self) -> Vec<InstalledBuild> {
@@ -2968,6 +2991,68 @@ mod tests {
             assert_eq!(found.len(), 1, "{found:?}");
             assert_eq!(found[0].components["gguf_exe"], dir.join("strata"));
         }
+    }
+
+    fn linux_q4_lite_folder_at(dir: &Path) -> PathBuf {
+        std::fs::create_dir_all(dir).unwrap();
+        let (s1, h1) = fixture_file(dir, "strata-q4-lite", b"\x7fELF q4 0.1.81");
+        let (s2, h2) = fixture_file(dir, "strata", b"\x7fELF strata 0.1.81 in q4");
+        let (s3, h3) = fixture_file(dir, "BUILD.json", br#"{"version":"0.1.81","variant":"rx7900","archs":["gfx1100","gfx1101","gfx1102"]}"#);
+        let m = linux_manifest("strata-q4-lite", "rx7900", &["gfx1100", "gfx1101", "gfx1102"], &[("strata-q4-lite", s1, &h1), ("strata", s2, &h2), ("BUILD.json", s3, &h3)]);
+        std::fs::write(dir.join("engine-component.json"), m).unwrap();
+        dir.to_path_buf()
+    }
+
+    #[test]
+    fn importing_q4_lite_after_generic_same_version_backend_replaces_the_generic_build() {
+        let t = tempfile::tempdir().unwrap();
+        let data = t.path().join("strata");
+        let generic_dir = linux_engine_folder_at(&data.join("components/engine/0.1.81-generic"));
+        let q4_dir = linux_q4_lite_folder_at(&data.join("components/engine/0.1.81-q4-lite"));
+        let ctl = data.join("terminal").join("0.2.32");
+        terminal_bundle(&ctl);
+        let lib = Library::new(t.path().join("lib"));
+        let a = StrataAdapter::new(lib.clone()).with_scan_dir(&data, "a folder you added");
+        let found = a.discover_existing();
+        assert_eq!(found.len(), 2, "{found:?}");
+        let generic = found.iter().find(|f| f.root == generic_dir).unwrap();
+        let q4 = found.iter().find(|f| f.root == q4_dir).unwrap();
+        assert_eq!((generic.version.as_str(), generic.backend), ("0.1.81", Backend::HipRdna3));
+        assert_eq!((q4.version.as_str(), q4.backend), ("0.1.81", Backend::HipRdna3));
+        let first = a.import(generic, &crate::adapter::NoProgress).unwrap();
+        assert!(first.server_exe.ends_with("strata"));
+        assert!(!first.components.contains_key("gguf_exe"));
+        let upgraded = a.import(q4, &crate::adapter::NoProgress).unwrap();
+        assert_eq!(upgraded.root, first.root);
+        assert!(upgraded.server_exe.ends_with("strata-q4-lite"), "{}", upgraded.server_exe.display());
+        assert!(upgraded.components.contains_key("gguf_exe"));
+        assert_eq!(a.installed().len(), 1);
+        let dest = lib.build_dir(EngineId::Strata, "0.1.81-hip_rdna3");
+        assert!(dest.join("strata-q4-lite").is_file());
+        assert!(dest.join("strata").is_file());
+    }
+
+    #[test]
+    fn importing_generic_after_q4_lite_same_version_backend_keeps_the_q4_lite_build() {
+        let t = tempfile::tempdir().unwrap();
+        let data = t.path().join("strata");
+        let generic_dir = linux_engine_folder_at(&data.join("components/engine/0.1.81-generic"));
+        let q4_dir = linux_q4_lite_folder_at(&data.join("components/engine/0.1.81-q4-lite"));
+        let ctl = data.join("terminal").join("0.2.32");
+        terminal_bundle(&ctl);
+        let lib = Library::new(t.path().join("lib"));
+        let a = StrataAdapter::new(lib).with_scan_dir(&data, "a folder you added");
+        let found = a.discover_existing();
+        let generic = found.iter().find(|f| f.root == generic_dir).unwrap();
+        let q4 = found.iter().find(|f| f.root == q4_dir).unwrap();
+        let first = a.import(q4, &crate::adapter::NoProgress).unwrap();
+        assert!(first.server_exe.ends_with("strata-q4-lite"));
+        assert!(first.components.contains_key("gguf_exe"));
+        let second = a.import(generic, &crate::adapter::NoProgress).unwrap();
+        assert_eq!(second.root, first.root);
+        assert!(second.server_exe.ends_with("strata-q4-lite"));
+        assert!(second.components.contains_key("gguf_exe"));
+        assert_eq!(a.installed().len(), 1);
     }
 
     #[test]
