@@ -116,7 +116,7 @@ impl AmdFamily {
             return AmdFamily::Rdna4;
         }
         // RDNA 3: RX 7000, the PRO W7000 series.
-        if n.contains("rx 7") || n.contains("w7900") || n.contains("w7800") || n.contains("w7700") || n.contains("w7600") {
+        if n.contains("rx 7") || n.contains("w7900") || n.contains("w7800") || n.contains("w7700") || n.contains("w7600") || n.contains("v710") {
             return AmdFamily::Rdna3;
         }
         // RDNA 2: RX 6000, the PRO W6000 series.
@@ -422,6 +422,7 @@ mod tests {
             ("AMD Radeon RX 7900 XTX", AmdFamily::Rdna3),
             ("AMD Radeon RX 7800 XT", AmdFamily::Rdna3),
             ("AMD Radeon PRO W7900", AmdFamily::Rdna3),
+            ("AMD Radeon PRO V710", AmdFamily::Rdna3),
             ("AMD Radeon RX 6800 XT", AmdFamily::Rdna2),
             ("AMD Radeon RX 6600", AmdFamily::Rdna2),
             ("AMD Radeon RX 5700 XT", AmdFamily::Rdna1),
@@ -463,7 +464,8 @@ mod tests {
             (0x1586, AmdFamily::Igpu, true),
             (0x7421, AmdFamily::Unknown, false),
             (0x743f, AmdFamily::Unknown, false),
-            (0x7460, AmdFamily::Unknown, false),
+            (0x7460, AmdFamily::Rdna3, false),
+            (0x7461, AmdFamily::Rdna3, false),
             (0x9999, AmdFamily::Unknown, false),
         ];
         for (id, want, integrated) in cases {
