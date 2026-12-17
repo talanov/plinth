@@ -56,34 +56,33 @@ pub const STRATA_ENGINE_CUDA12: Asset = Asset {
 };
 
 /// The Windows packages of Strata's `q4_lite` shape (the Qwen4 engine), one per card family. Names, sizes and SHA-256
-/// are the ones the signed `strata-feed.json` of release v0.2.29 publishes for each platform/backend/variant; the CUDA 12
-/// package too. v0.2.29 ships no HIP and no SYCL package: the AMD engines stay at v0.2.28's 0.1.76 (the picture reader is
-/// off on an AMD card there too, by upstream's own rule: it pushed experts off an RX 7900 XT), and the SYCL package is the
-/// one v0.2.27 published, which the feed still points at for Windows Intel.
+/// are the ones Strata's signed `strata-feed.json` publishes for each platform/backend/variant. CUDA is v0.2.29's 0.1.77,
+/// HIP is v0.2.33's 0.1.83 and SYCL is v0.2.27's 0.1.74: from 0.1.81 the CUDA and SYCL packages hold no `strata-q4-lite`
+/// and need Control 0.1.81.
 ///
-/// The CUDA 13 package is the build Plinth has verified; the others have been downloaded and checked here but not run
-/// on their cards (this PC has an RTX 5070 Ti). Their `engine-component.json` is checked after unpacking exactly as the
+/// The CUDA 13 package is the build Plinth has verified; the others have not been run on their cards (this PC has an
+/// RTX 5070 Ti). Their `engine-component.json` is checked after unpacking exactly as the
 /// CUDA 13 one is.
 pub const STRATA_ENGINE_HIP_RDNA2: Asset = Asset {
-    name: "strata-q4-lite-0.1.76-windows-x86_64-hip-rdna2.tar.gz",
-    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.76-windows-x86_64-hip-rdna2.tar.gz",
-    size: 181_377_425,
-    sha256: "d9cc8a357dc4edc3b6dc9d64b4cf82947990cad6e2b888da1bb60c8f7e4bb205",
+    name: "strata-q4-lite-0.1.83-windows-x86_64-hip-rdna2.tar.gz",
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.33/strata-q4-lite-0.1.83-windows-x86_64-hip-rdna2.tar.gz",
+    size: 202_209_885,
+    sha256: "da1692077c50b7b15550bd30501e95316091f29de830c3cfbc773eaa8231fbb3",
 };
 
 pub const STRATA_ENGINE_HIP_RDNA3: Asset = Asset {
-    name: "strata-q4-lite-0.1.76-windows-x86_64-hip-rdna3.tar.gz",
-    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.76-windows-x86_64-hip-rdna3.tar.gz",
-    size: 246_494_233,
-    sha256: "404c3519b62cfdbc825f2e385821ae15d0f2375828128fcd136689c6bac1eef8",
+    name: "strata-q4-lite-0.1.83-windows-x86_64-hip-rdna3.tar.gz",
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.33/strata-q4-lite-0.1.83-windows-x86_64-hip-rdna3.tar.gz",
+    size: 277_446_072,
+    sha256: "234447c11aa8bace266602812cce9e5a74333c3dad81c35b6394ba81e930a71c",
 };
 
 /// Strata calls the RDNA 4 package `rx9070`: gfx1200 and gfx1201, the RX 9000 cards and the Radeon AI PRO R9700.
 pub const STRATA_ENGINE_HIP_RDNA4: Asset = Asset {
-    name: "strata-q4-lite-0.1.76-windows-x86_64-hip-rx9070.tar.gz",
-    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.76-windows-x86_64-hip-rx9070.tar.gz",
-    size: 549_324_822,
-    sha256: "5adab7e4dbaf178cff8f01e267ba5bc23df090d2719b02a80941081e711dd214",
+    name: "strata-q4-lite-0.1.83-windows-x86_64-hip-rx9070.tar.gz",
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.33/strata-q4-lite-0.1.83-windows-x86_64-hip-rx9070.tar.gz",
+    size: 570_424_652,
+    sha256: "25ae68848d7094797143963ef72a229cb675daf1acb54344fb260cf3ece37743",
 };
 
 /// Intel Arc on SYCL. Strata's capability table calls the Windows Intel package "package present, untested": Plinth
@@ -110,9 +109,9 @@ pub struct Package {
 pub const STRATA_PACKAGES: &[Package] = &[
     Package { backend: Backend::Cuda13, version: "0.1.77", asset: STRATA_ENGINE_CUDA13 },
     Package { backend: Backend::Cuda12, version: "0.1.77", asset: STRATA_ENGINE_CUDA12 },
-    Package { backend: Backend::HipRdna2, version: "0.1.76", asset: STRATA_ENGINE_HIP_RDNA2 },
-    Package { backend: Backend::HipRdna3, version: "0.1.76", asset: STRATA_ENGINE_HIP_RDNA3 },
-    Package { backend: Backend::HipRdna4, version: "0.1.76", asset: STRATA_ENGINE_HIP_RDNA4 },
+    Package { backend: Backend::HipRdna2, version: "0.1.83", asset: STRATA_ENGINE_HIP_RDNA2 },
+    Package { backend: Backend::HipRdna3, version: "0.1.83", asset: STRATA_ENGINE_HIP_RDNA3 },
+    Package { backend: Backend::HipRdna4, version: "0.1.83", asset: STRATA_ENGINE_HIP_RDNA4 },
     Package { backend: Backend::Sycl, version: "0.1.74", asset: STRATA_ENGINE_SYCL },
 ];
 
@@ -159,43 +158,43 @@ pub const STRATA_ENGINE_LINUX_CUDA12: Asset = Asset {
     sha256: "e6e77574c29c99a69d4c3997058c7fbc15a4db94b6bdb4de3403d03264f9104c",
 };
 
-/// Linux HIP packages: the v0.2.28 builds the v0.2.29 feed points at, same as Windows HIP. Each bundles its ROCm runtime.
+/// Linux HIP packages: the v0.2.33 builds, same as Windows HIP. Each bundles its ROCm runtime.
 pub const STRATA_ENGINE_LINUX_HIP_RDNA2: Asset = Asset {
-    name: "strata-q4-lite-0.1.76-linux-x86_64-hip-rx6000.tar.gz",
-    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.76-linux-x86_64-hip-rx6000.tar.gz",
-    size: 206_849_227,
-    sha256: "e0eb06707afa3e53d820d7a266285c9e3a2a396f201eb09db9539defb587cea6",
+    name: "strata-q4-lite-0.1.83-linux-x86_64-hip-rx6000.tar.gz",
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.33/strata-q4-lite-0.1.83-linux-x86_64-hip-rx6000.tar.gz",
+    size: 227_637_313,
+    sha256: "4107575af83679e7dce47bdbb289f8821a4ff37d5423f4813728e95d78986b9d",
 };
 
 pub const STRATA_ENGINE_LINUX_HIP_RDNA3: Asset = Asset {
-    name: "strata-q4-lite-0.1.76-linux-x86_64-hip-rx7900.tar.gz",
-    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.76-linux-x86_64-hip-rx7900.tar.gz",
-    size: 222_300_287,
-    sha256: "ea4cbcc9255c7a905fc7287236ae31ed2946bfc5081fe0283944bc31c72f9c8d",
+    name: "strata-q4-lite-0.1.83-linux-x86_64-hip-rx7900.tar.gz",
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.33/strata-q4-lite-0.1.83-linux-x86_64-hip-rx7900.tar.gz",
+    size: 245_501_146,
+    sha256: "c0c493981d724d48d5f3ff12bbb7f0030cb76ce91354fdffadf3536e63008d01",
 };
 
 pub const STRATA_ENGINE_LINUX_HIP_RDNA4: Asset = Asset {
-    name: "strata-q4-lite-0.1.76-linux-x86_64-hip-rx9070.tar.gz",
-    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.76-linux-x86_64-hip-rx9070.tar.gz",
-    size: 388_208_424,
-    sha256: "463d8be00ac14ee0d17555056a0d8e3f8f990d99d084aafc7458fbaf4b2d8cda",
+    name: "strata-q4-lite-0.1.83-linux-x86_64-hip-rx9070.tar.gz",
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.33/strata-q4-lite-0.1.83-linux-x86_64-hip-rx9070.tar.gz",
+    size: 409_102_277,
+    sha256: "73a21b0370a492dc0c0014efb7b0f2f45fd0a512030629056b5c1eee3bee113d",
 };
 
 /// Strix Halo (gfx1151); Windows folds it into RDNA 3.
 pub const STRATA_ENGINE_LINUX_HIP_HALO: Asset = Asset {
-    name: "strata-q4-lite-0.1.76-linux-x86_64-hip-halo.tar.gz",
-    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.28/strata-q4-lite-0.1.76-linux-x86_64-hip-halo.tar.gz",
-    size: 202_812_936,
-    sha256: "15a72613dab8e0f1fc2f5d87419933feb55c82fe94e4f101ad9dd0f98f7d4255",
+    name: "strata-q4-lite-0.1.83-linux-x86_64-hip-halo.tar.gz",
+    url: "https://github.com/Niko1221/Strata/releases/download/v0.2.33/strata-q4-lite-0.1.83-linux-x86_64-hip-halo.tar.gz",
+    size: 211_122_380,
+    sha256: "8367ab0f85f520cb2cdf7a5fe25c6350623b392a77425903fd470ca055b8507b",
 };
 
 pub const STRATA_LINUX_PACKAGES: &[Package] = &[
     Package { backend: Backend::Cuda13, version: "0.1.77", asset: STRATA_ENGINE_LINUX_CUDA13 },
     Package { backend: Backend::Cuda12, version: "0.1.77", asset: STRATA_ENGINE_LINUX_CUDA12 },
-    Package { backend: Backend::HipRdna2, version: "0.1.76", asset: STRATA_ENGINE_LINUX_HIP_RDNA2 },
-    Package { backend: Backend::HipRdna3, version: "0.1.76", asset: STRATA_ENGINE_LINUX_HIP_RDNA3 },
-    Package { backend: Backend::HipRdna4, version: "0.1.76", asset: STRATA_ENGINE_LINUX_HIP_RDNA4 },
-    Package { backend: Backend::HipIgpu, version: "0.1.76", asset: STRATA_ENGINE_LINUX_HIP_HALO },
+    Package { backend: Backend::HipRdna2, version: "0.1.83", asset: STRATA_ENGINE_LINUX_HIP_RDNA2 },
+    Package { backend: Backend::HipRdna3, version: "0.1.83", asset: STRATA_ENGINE_LINUX_HIP_RDNA3 },
+    Package { backend: Backend::HipRdna4, version: "0.1.83", asset: STRATA_ENGINE_LINUX_HIP_RDNA4 },
+    Package { backend: Backend::HipIgpu, version: "0.1.83", asset: STRATA_ENGINE_LINUX_HIP_HALO },
 ];
 
 /// The Linux control bundle (embedded CPython 3.12 and the tools; `python/bin/python`).
@@ -512,7 +511,7 @@ mod tests {
         assert_eq!(strata_package_for(Backend::Cuda12, HostPlatform::Linux).unwrap().asset, STRATA_ENGINE_LINUX_CUDA12);
         for (b, suffix) in [(Backend::HipRdna2, "rx6000"), (Backend::HipRdna3, "rx7900"), (Backend::HipRdna4, "rx9070"), (Backend::HipIgpu, "halo")] {
             let p = strata_package_for(b, HostPlatform::Linux).unwrap();
-            assert_eq!(p.asset.name, format!("strata-q4-lite-0.1.76-linux-x86_64-hip-{suffix}.tar.gz"));
+            assert_eq!(p.asset.name, format!("strata-q4-lite-0.1.83-linux-x86_64-hip-{suffix}.tar.gz"));
             assert!(p.asset.url.ends_with(p.asset.name));
         }
         for b in [Backend::HipRdna1, Backend::Sycl, Backend::Cpu, Backend::Vulkan] {
@@ -586,6 +585,9 @@ mod tests {
         for a in [
             STRATA_ENGINE_CUDA13,
             STRATA_ENGINE_CUDA12,
+            STRATA_ENGINE_HIP_RDNA2,
+            STRATA_ENGINE_HIP_RDNA3,
+            STRATA_ENGINE_HIP_RDNA4,
             STRATA_ENGINE_LINUX_CUDA13,
             STRATA_ENGINE_LINUX_CUDA12,
             STRATA_ENGINE_LINUX_HIP_RDNA2,

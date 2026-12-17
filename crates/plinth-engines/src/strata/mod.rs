@@ -38,9 +38,8 @@ const WHAT: &str = "the Compact pack or the UD-Q4_K_XL GGUF files";
 
 pub(crate) const GATE: Gate = Gate {
     engine: "Strata",
-    // Every Windows package Strata v0.2.29 ships for the q4_lite (Qwen4) shape, plus the HIP packages v0.2.28 still serves and
-    // the Intel one v0.2.27 serves: v0.2.29 ships no HIP and no SYCL package, so those stay where they were. The driver floors are
-    // the feed's own `min_driver` values; the HIP and SYCL packages need a driver, not a CUDA version.
+    // Every Windows package Plinth pins for the q4_lite (Qwen4) shape: CUDA from v0.2.29, HIP from v0.2.33, Intel from v0.2.27.
+    // The driver floors are the feed's own `min_driver` values; the HIP and SYCL packages need a driver, not a CUDA version.
     packages: &[
         (Backend::Cuda13, Some((580, 0))),
         (Backend::Cuda12, Some((576, 2))),
